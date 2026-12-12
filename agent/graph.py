@@ -53,7 +53,7 @@ DEFAULT_MODEL = "anthropic:claude-sonnet-5-5"
 
 def model_name():
     """The model to use, as "provider:model", from the MODEL environment variable."""
-    return os.environ.get("MODEL", DEFAULT_MODEL)
+    return os.environ.get("MODEL") or DEFAULT_MODEL
 
 
 def make_model(name=None):

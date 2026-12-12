@@ -22,6 +22,9 @@ def test_default_model_is_sonnet(monkeypatch):
     monkeypatch.delenv("MODEL", raising=False)
     assert model_name() == "anthropic:claude-sonnet-5-5"
 
+def test_empty_model_variable_uses_default(monkeypatch):
+    monkeypatch.setenv("MODEL", "")
+    assert model_name() == "anthropic:claude-sonnet-5-5"
 
 def test_model_variable_overrides_default(monkeypatch):
     monkeypatch.setenv("MODEL", "anthropic:claude-haiku-5-5")
