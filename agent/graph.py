@@ -48,10 +48,20 @@ MCP_SERVERS = {
     }
 }
 
-MODEL = "claude-sonnet-5-5"
+DEFAULT_MODEL = "anthropic:claude-sonnet-5-5"
 
-def make_model():
-    return ChatAnthropic(model=MODEL)
+
+def model_name():
+    """The model to use, as "provider:model", from the MODEL environment variable."""
+    return os.environ.get("MODEL") or DEFAULT_MODEL
+
+
+def make_model(name=None):
+    """Create a chat model from "provider:model", e.g. "anthropic:claude-haiku-5-5"."""
+    provider, _, model = (name or model_name()).partition(":")
+    if provider == "anthropic":
+        return ChatAnthropic(model=model)
+    raise ValueError(f"Unknown model provider {provider!r}: use anthropic:")
 
 async def build_agent():
     client = MultiServerMCPClient(MCP_SERVERS)
@@ -73,6 +83,8 @@ async def build_agent():
 
 async def main():
     agent = await build_agent()
+    print(f"Model: {model_name()}")
+
     print("Ask about research literature. Type 'quit' to exit.")
     messages = []
     while True:
