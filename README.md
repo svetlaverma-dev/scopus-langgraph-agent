@@ -54,7 +54,8 @@ Known gaps:
 Scopus data belongs to Elsevier and is used under [Elsevier's API terms](https://dev.elsevier.com/policy.html). This project handles it as follows:
 
 - **The hosted demo returns synthetic results only.** It runs in [demo mode](#how-does-demo-mode-work), so no Scopus data is shown, stored or shared through it. Claude still writes a real Scopus query for each question, and the app shows it.
-- **Real results are only available locally,** when you run the agent with your own Scopus API key. They're shown to you in your terminal or browser, and passed to the configured LLM (Claude) so it can write its answer.
+- **Real results are only available locally,** when you run the agent with your own Scopus API key. They're shown to you in your terminal or browser, and passed to the LLM you've configured (Claude by default, or an OpenAI model if you choose one) so it can write its answer.
+
 - **No Scopus data is committed to this repository.** The tests use synthetic fixtures, and any real API responses saved during development stay on the developer's machine and are excluded by `.gitignore`.
 
 ## What it is
@@ -82,12 +83,16 @@ It is also a hands-on exploration of how production-style agentic AI systems are
 
 Requires Python 3.11+, an Elsevier Scopus API key (from the [Elsevier Developer Portal](https://dev.elsevier.com)) and an Anthropic API key (from the [Anthropic Console](https://console.anthropic.com)).
 
+To use OpenAI models, you also need an OpenAI API key (from the [OpenAI Platform](https://platform.openai.com)).
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
 cp .env.example .env   # then fill in your Scopus and Anthropic API keys
 ```
+
+The agent uses Claude Sonnet 5.5 by default. To choose a different model, set `MODEL` in `.env` as `provider:model`, e.g. `MODEL=anthropic:claude-haiku-5-5` or `MODEL=openai:<model-id>`. The supported providers are `anthropic` and `openai`; OpenAI models also need `OPENAI_API_KEY`. Leave `MODEL` empty to use the default.
 
 Run the agent:
 
