@@ -2,6 +2,7 @@ import os
 
 import pytest
 
+from langchain_openai import ChatOpenAI
 from agent.graph import disable_tracing_outside_demo_mode, make_model, model_name
 
 def test_tracing_forced_off_outside_demo_mode(monkeypatch):
@@ -30,6 +31,11 @@ def test_model_variable_overrides_default(monkeypatch):
     monkeypatch.setenv("MODEL", "anthropic:claude-haiku-5-5")
     assert model_name() == "anthropic:claude-haiku-5-5"
 
+def test_openai_provider_makes_openai_model(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")  # fake key: no API call is made
+    model = make_model("openai:gpt-test")
+    assert isinstance(model, ChatOpenAI)
+    assert model.model_name == "gpt-test"
 
 def test_unknown_provider_is_rejected():
     with pytest.raises(ValueError, match="Unknown model provider"):

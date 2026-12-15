@@ -5,6 +5,7 @@ import sys
 
 from dotenv import load_dotenv
 from langchain_anthropic import ChatAnthropic
+from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_mcp_adapters.client import MultiServerMCPClient
 from langgraph.graph import START, MessagesState, StateGraph
@@ -61,7 +62,9 @@ def make_model(name=None):
     provider, _, model = (name or model_name()).partition(":")
     if provider == "anthropic":
         return ChatAnthropic(model=model)
-    raise ValueError(f"Unknown model provider {provider!r}: use anthropic:")
+    if provider == "openai":
+        return ChatOpenAI(model=model)
+    raise ValueError(f"Unknown model provider {provider!r}: use anthropic: or openai:")
 
 async def build_agent():
     client = MultiServerMCPClient(MCP_SERVERS)
